@@ -1,81 +1,54 @@
-[![CI](https://github.com/developer-rpai/sidha/actions/workflows/ci.yml/badge.svg)](https://github.com/developer-rpai/sidha/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![PyPI](https://img.shields.io/pypi/v/sidha.svg)](https://pypi.org/project/sidha/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23327684.svg)](https://doi.org/10.5281/zenodo.23327684)
-[![Python >=3.10](https://img.shields.io/badge/python-%3E%3D3.10-blue.svg)](pyproject.toml)
+# SIDHA: Sensor-to-Insight Data for Hidradenitis Suppurativa Architecture
 
-# SIDHA — Sensor-to-Insight Data for Hidradenitis Suppurativa Architecture
+Open data infrastructure for inflammatory disease research, with
+hidradenitis suppurativa (HS) as the flagship example. SIDHA turns
+**episodic clinical records** and **public social-listening data** into
+continuous, research-ready intelligence.
 
-**SIDHA is an open reference data architecture for hidradenitis suppurativa (HS)
-research: it turns fragmented, episodic data — clinic records, public patient
-discussions, and (next) wearable-sensor streams — into a continuous,
-research-ready signal for early detection and flare-risk prediction.**
-
-HS patients routinely wait the better part of a decade for a correct diagnosis
-while rich early signals scatter across EHR codes, registries, and patient
-forums. SIDHA ingests those heterogeneous sources, maps everyday patient
-language to clinical taxonomies (ICD/SNOMED), normalizes everything to open
-health-data standards (OMOP CDM, FHIR R4), and scores early-detection risk with
-transparent, explainable models — all runnable on synthetic data with zero PHI.
-
-## Install
+Try it in 30 seconds, synthetic data only, no setup beyond install:
 
 ```bash
 pip install sidha
+sidha demo --patients 200 --seed 99
 ```
 
-For development, install from source:
+Expected output, seed 99, 200 synthetic patients:
 
-```bash
-git clone https://github.com/developer-rpai/sidha.git
-cd sidha
-pip install -e ".[dev]"
+```text
+SIDHA research run summary
+
+Package: sidha 0.2.0
+Source: synthetic
+Seed: 99
+Patients: 200
+HS cases (standard): 200
+HS cases (strict): 154
+Phenotype version: 2026.09.1
+Mean diagnostic delay (days): 1428.3
+Median diagnostic delay (days): 1378
+Events: 2646
 ```
 
-Requires Python ≥ 3.10. The core is stdlib-only — no heavy dependencies.
-
-## 30-second demo
-
-End-to-end on synthetic data (deterministic, no PHI, no setup):
-
-```python
-from sidha.datasets import generate_cohort
-from sidha.ehr import build_timelines
-from sidha.clinical import summarize_cohort
-from sidha.diagnostics import EarlyDetectionScreener, misdiagnosis_report
-
-# Synthetic cohort -> patient timelines -> cohort summary
-events = generate_cohort(n_patients=200, seed=99)
-timelines = list(build_timelines(events).values())
-print(summarize_cohort(timelines))
-
-# How long does HS take to be diagnosed, and what is it confused with?
-print(misdiagnosis_report(timelines)["median_delay_days_overall"])
-
-# Early-detection screening on one patient — score plus the reasons why
-screener = EarlyDetectionScreener()          # reference weights
-print(f"risk score: {screener.score(timelines[0]):.3f}")
-print(screener.feature_contributions(timelines[0])[:3])
-```
-
-A fuller pipeline (FHIR/OMOP loaders, differential ranking, calibrating the
-screener on your own cohort) follows below — keep reading.
+Strict cases are lower than standard cases by design: the strict rule needs
+two diagnosis events at least 30 days apart, and the synthetic generator
+emits a confirmatory diagnosis event for about 75 percent of patients.
 
 ## Why this exists
 
 Hidradenitis suppurativa carries one of the longest diagnostic delays in
-dermatology — patients routinely wait the better part of a decade between
+dermatology, patients routinely wait the better part of a decade between
 first symptoms and a correct diagnosis, cycling through abscess, acne, and
 pilonidal-disease codes along the way. Meanwhile, rich signals about early
 symptoms, flare patterns, and treatment experience sit scattered across
 clinical records, registries, and public patient discussions, in formats no
 researcher can query together.
 
-SIDHA is a data architecture for closing that gap: ingest heterogeneous HS
-data, map everyday patient language to clinical taxonomies, quantify
-diagnostic delay, score early-detection risk from EHR patterns, normalize
-everything to open health-data standards (OMOP CDM, FHIR R4), and evaluate
-analytic approaches reproducibly.
+SIDHA is a data architecture for closing that gap: ingest heterogeneous
+data from CSV, FHIR R4, and OMOP CDM extracts, normalize coding system
+identity so phenotypes match across formats, quantify diagnostic delay,
+score early-detection risk from EHR patterns, and evaluate analytic
+approaches reproducibly. Patient-language taxonomy mapping and OMOP and
+FHIR exporters are roadmap items, not shipped yet.
 
 There is currently **no actively maintained HS-specific open-source project**.
 SIDHA aims to be that shared foundation.
@@ -85,29 +58,55 @@ SIDHA aims to be that shared foundation.
 - **Load records** from flat CSVs, FHIR R4 Bundles, or OMOP CDM extracts
   (`sidha.ehr`).
 - **Phenotype cohorts** with versioned, citable HS case definitions,
-  comorbidity profiles, Hurley staging helpers, and HiSQOL/HSSD instrument
-  scoring (`sidha.clinical`).
+  comorbidity profiles, Hurley staging helpers, and generic Likert
+  instrument scoring arithmetic (`sidha.clinical`). Instrument item
+  definitions must be verified against the published instruments.
 - **Measure diagnostic delay** from first suggestive code to confirmed
   diagnosis, and generate cohort-level **misdiagnosis-pattern reports**
   (`sidha.clinical`, `sidha.diagnostics`).
 - **Screen for pre-diagnosis risk** with `EarlyDetectionScreener`, a
-  transparent logistic-style scorer over documented EHR features — with
+  transparent logistic-style scorer over documented EHR features, with
   reference weights for exploration and a `fit()` method to calibrate on
   your own labeled cohort (`sidha.diagnostics`).
 - **Rank differential diagnoses** with an evidence-accumulating, fully
   explainable baseline (`sidha.diagnostics`).
-- **Work on synthetic data** — a seeded synthetic HS cohort generator means
+- **Work on synthetic data**, a seeded synthetic HS cohort generator means
   every tutorial, test, and demo runs with zero PHI (`sidha.datasets`).
-- **Normalize** to OMOP CDM and FHIR R4 builders (`sidha.normalize`).
+- **Roadmap, not shipped yet:** OMOP CDM and FHIR R4 exporters
+  (`sidha.normalize`), patient-language taxonomy mapper (`sidha.taxonomy`),
+  LLM-as-judge harness (`sidha.judge`), and golden-set evaluation
+  (`sidha.eval`) are documented placeholders, not implemented features.
+- **Run everything from the command line** with the `sidha` console script:
+  `demo`, `dashboard`, `packet`, `catalog`, and `cite` (`sidha.cli`).
+- **Search the research registry** of HS case definitions, instruments, and
+  datasets, each with a version and a copy-paste citation (`sidha.catalog`).
+- **Cite correctly in one step**: BibTeX and plain-text citations for the
+  package and for every registry entry (`sidha.citations`).
+- **Publish a Mission Control dashboard**: one self-contained HTML report
+  reconciling cohort counts, diagnostic-delay distribution, misdiagnosis
+  patterns, screener scores, and data-quality checks (`sidha.reporting`).
+- **Export a proof packet**: a dated run directory with JSON, Markdown, and
+  plain-text summaries, the dashboard, and a SHA-256 manifest, so a run is
+  reproducible and citable (`sidha.reporting`).
 
 ## Quickstart
 
 ```bash
 pip install sidha
+sidha demo               # end-to-end synthetic run, printed summary
+sidha cite               # copy-paste citation, plain text and BibTeX
+sidha catalog hurley     # search the research registry
+sidha dashboard          # writes sidha-dashboard.html
+sidha packet             # writes a dated proof packet with hashes
 python -c "import sidha; print(sidha.__version__)"
 ```
 
-End-to-end on synthetic data — no PHI, no setup:
+Every command accepts `--patients` and `--seed` where a cohort is
+generated, for example `sidha demo --patients 500 --seed 42`. The same
+seed always regenerates the same synthetic cohort, so demo numbers are
+reproducible.
+
+End-to-end on synthetic data, no PHI, no setup:
 
 ```python
 from sidha.datasets import generate_cohort
@@ -134,7 +133,7 @@ print(screener.feature_contributions(timelines[0])[:3])  # why
 
 # 5. Differential ranking with evidence reasons
 for cand in rank_differentials(timelines[0])[:3]:
-    print(f"{cand.name}: {cand.score:.1f} — {cand.supporting[0] if cand.supporting else 'no evidence'}")
+    print(f"{cand.name}: {cand.score:.1f}, {cand.supporting[0] if cand.supporting else 'no evidence'}")
 ```
 
 Bring your own records:
@@ -174,7 +173,8 @@ print(evaluate(screener, timelines, labels))
 └─────────────┘     └──────────────┘     └───────────────────┘
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design and
+Roadmap layers marked with an asterisk in the diagram are documented
+placeholders, not shipped code. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full design and
 [docs/BIG-PACKAGE-PLAN.md](docs/BIG-PACKAGE-PLAN.md) for the v1.0 build plan.
 
 ## Repository layout
@@ -189,57 +189,62 @@ sidha/
 │   ├── diagnostics/     # early-detection screener, differential ranking,
 │   │                    # misdiagnosis reports
 │   ├── datasets/        # dataset catalog + synthetic cohort generator
-│   ├── taxonomy/        # patient-language → clinical-taxonomy mapper
-│   ├── normalize/       # OMOP CDM + FHIR R4 normalization layer
-│   ├── judge/           # LLM-as-judge differential-diagnosis eval harness
-│   └── eval/            # metrics + synthetic golden test sets
+│   ├── catalog.py       # searchable registry: case definitions,
+│   │                    # instruments, datasets, with citations
+│   ├── citations.py     # BibTeX + plain-text citations
+│   ├── reporting/       # run summaries, Mission Control dashboard,
+│   │                    # hashed proof packets
+│   ├── cli.py           # `sidha` console script
+│   ├── taxonomy/        # roadmap: patient-language taxonomy mapper
+│   ├── normalize/       # roadmap: OMOP CDM + FHIR R4 exporters
+│   ├── judge/           # roadmap: LLM-as-judge eval harness
+│   └── eval/            # roadmap: metrics + synthetic golden test sets
 ├── notebooks/           # exploratory analyses
 ├── data/                # synthetic/sample data ONLY (never real data)
 ├── docs/                # architecture + roadmap + big-package plan
-└── tests/               # 52 tests, all on synthetic data
+└── tests/               # 101 tests, all on synthetic data
 ```
 
 ## Roadmap
 
-- **Phase 1 (done):** `ehr` + `clinical` core — timelines, loaders, crosswalks,
+- **Phase 1 (done):** `ehr` + `clinical` core, timelines, loaders, crosswalks,
   versioned phenotypes, diagnostic-delay analytics, instruments, synthetic
   cohort generator.
-- **Phase 2 (done):** `diagnostics` — early-detection screener, differential
+- **Phase 2 (done):** `diagnostics`, early-detection screener, differential
   ranking, misdiagnosis reports.
 - **Phase 3:** public dataset loaders (GEO transcriptomics), dataset catalog
   expansion.
-- **Phase 4:** `sensors` + `nlp` + `viz` + `privacy` — full sensor-to-insight
+- **Phase 4:** `sensors` + `nlp` + `viz` + `privacy`, full sensor-to-insight
   pipeline.
-- **Phase 5:** docs site and v1.0 tag. v0.1.0 is on
-  [PyPI](https://pypi.org/project/sidha/) and
-  [Zenodo](https://doi.org/10.5281/zenodo.23327684).
+- **Phase 5 (in progress):** PyPI release (0.1.0 published; 0.2.0 adds the
+  CLI, registry catalog, citations, dashboard, and proof packets), docs
+  site, v1.0 tag, Zenodo DOI.
 
 The detailed checklist lives in [docs/ROADMAP.md](docs/ROADMAP.md).
 `good-first-issue` labels mark bite-size entry points for outside contributors.
 
 ## Contributing
 
-Contributions are welcome — code, documentation, dataset ideas, and evaluation
+Contributions are welcome, code, documentation, dataset ideas, and evaluation
 design. See [CONTRIBUTING.md](CONTRIBUTING.md). Ground rules: public/synthetic
 data only, no medical-advice framing, standards (OMOP/FHIR) first.
 
 ## Citation
 
-If you use SIDHA in research, cite the concept DOI. It always resolves to the latest archived release:
-
-Pai, R. (2026). *SIDHA: Sensor-to-Insight Data for Hidradenitis Suppurativa Architecture*. Zenodo. https://doi.org/10.5281/zenodo.23327684
-
-The v0.1.0 version DOI is https://doi.org/10.5281/zenodo.23327685. Machine-readable metadata is in [CITATION.cff](CITATION.cff).
+If you use SIDHA in research, please cite it (see [CITATION.cff](CITATION.cff)).
+Run `sidha cite` for copy-paste plain-text and BibTeX citations, or
+`sidha cite <slug>` to cite a specific registry entry such as a case
+definition or instrument.
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE).
+Apache-2.0, see [LICENSE](LICENSE).
 
 ## Disclaimer
 
 SIDHA is a **research reference implementation**, not a medical device and not
 medical advice. The early-detection screener's reference weights are
-illustrative defaults, not fitted on real patient data — calibrate on your own
+illustrative defaults, not fitted on real patient data, calibrate on your own
 labeled cohort before any research use. This repository contains **no real
-patient data** — only synthetic or sample data. Any clinical application
+patient data**, only synthetic or sample data. Any clinical application
 requires appropriate validation, oversight, and data-use agreements.
