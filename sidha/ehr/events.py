@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 
+from .vocabulary import canonical_code_system, normalize_code
+
 
 @dataclass(frozen=True)
 class ClinicalEvent:
@@ -23,6 +25,14 @@ class ClinicalEvent:
     code_system: str  # e.g. ICD10, ICD11, SNOMED, OMOP, RXNORM, LOINC
     display: str = ""
     value: str = ""
+
+    def __post_init__(self) -> None:
+        # Canonicalize vocabulary identity at the boundary so phenotype and
+        # diagnostics rules match one label per vocabulary, however the
+        # source named it. Loaders preserve the original system and code in
+        # the display field when they differ from the canonical form.
+        object.__setattr__(self, "code_system", canonical_code_system(self.code_system))
+        object.__setattr__(self, "code", normalize_code(self.code, self.code_system))
 
 
 @dataclass

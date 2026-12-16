@@ -72,6 +72,22 @@ def generate_cohort(
                 pid, dx_date, "condition", "L73.2", "ICD10", "Hidradenitis suppurativa"
             )
         )
+        # Confirmatory diagnosis coding for a realistic majority subset, at
+        # least 30 days later, so the strict phenotype rule (two diagnosis
+        # events 30 or more days apart) is exercised by synthetic cohorts
+        # instead of returning zero by construction.
+        if rng.random() < 0.75:
+            confirm_date = dx_date + timedelta(days=rng.randint(30, 365))
+            events.append(
+                ClinicalEvent(
+                    pid,
+                    confirm_date,
+                    "condition",
+                    "L73.2",
+                    "ICD10",
+                    "Hidradenitis suppurativa",
+                )
+            )
         # Post-diagnosis medications.
         for _ in range(rng.randint(1, 3)):
             rx, name = rng.choice(_POST_DX_MEDS)
