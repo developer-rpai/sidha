@@ -9,9 +9,12 @@ supported resource types into :class:`ClinicalEvent` objects:
 - Observation -> observation
 - Encounter -> encounter
 
-Only the first coding of each resource's primary ``code`` element is used.
-Resources without a usable patient reference, date, or code are skipped and
-counted in the returned report.
+The first coding of each resource's primary ``code`` element with a known
+vocabulary is used, falling back to the first coding. Coding system locators
+such as ``http://hl7.org/fhir/sid/icd-10`` are canonicalized to labels such
+as ``ICD10`` by :mod:`sidha.ehr.vocabulary`, and the original system and
+code are preserved in the display field. Resources without a usable patient
+reference, date, or code are skipped and counted in the returned report.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from .events import ClinicalEvent
+from .vocabulary import canonical_code_system, normalize_code, source_note
 
 _RESOURCE_TO_TYPE = {
     "Condition": "condition",
@@ -62,17 +66,30 @@ def _event_date(resource: dict[str, Any]) -> date | None:
     return None
 
 
+_KNOWN_SYSTEMS = {"ICD10", "ICD11", "SNOMED", "RXNORM", "LOINC"}
+
+
 def _code(resource: dict[str, Any]) -> tuple[str, str, str] | None:
-    coding = (resource.get("code") or {}).get("coding") or []
+    coding = [
+        c for c in ((resource.get("code") or {}).get("coding") or [])
+        if str(c.get("code", "")).strip()
+    ]
     if not coding:
         return None
-    first = coding[0]
-    code = str(first.get("code", "")).strip()
-    if not code:
-        return None
-    system = str(first.get("system", "")).strip().upper()
-    display = str(first.get("display", "")).strip()
-    return code, system or "UNKNOWN", display
+    chosen = next(
+        (c for c in coding
+         if canonical_code_system(str(c.get("system", ""))) in _KNOWN_SYSTEMS),
+        coding[0],
+    )
+    raw_code = str(chosen.get("code", "")).strip()
+    raw_system = str(chosen.get("system", "")).strip()
+    system = canonical_code_system(raw_system)
+    code = normalize_code(raw_code, system)
+    display = str(chosen.get("display", "")).strip()
+    if raw_system != system or raw_code != code:
+        note = source_note(raw_system, raw_code)
+        display = f"{display} [{note}]" if display else f"[{note}]"
+    return code, system, display
 
 
 def _value(resource: dict[str, Any]) -> str:

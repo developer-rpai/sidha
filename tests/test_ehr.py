@@ -77,13 +77,16 @@ def test_fhir_bundle_loader():
     by_patient = build_timelines(events)
     assert by_patient["P001"].first_date("L73.2") == date(2023, 1, 20)
     meds = by_patient["P001"].of_type("medication")
-    assert len(meds) == 1 and meds[0].code_system == "HTTP://WWW.NLM.NIH.GOV/RESEARCH/UMLS/RXNORM"
+    assert len(meds) == 1 and meds[0].code_system == "RXNORM"
 
 
 def test_omop_loader():
     events, report = load_omop(DATA / "omop_sample")
-    assert report == {"CONDITION_OCCURRENCE": 3, "DRUG_EXPOSURE": 1}
-    assert all(e.code_system == "OMOP" for e in events)
+    assert report["CONDITION_OCCURRENCE"] == 3
+    assert report["DRUG_EXPOSURE"] == 1
+    assert report["loaded"] == 4 and report["skipped"] == 0
+    assert report["mapped_icd10"] == 3 and report["unmapped"] == 1
     by_patient = build_timelines(events)
-    assert by_patient["P001"].first_date("137810") == date(2023, 1, 20)
-    assert by_patient["P001"].of_type("medication")[0].display == "adalimumab"
+    assert by_patient["P001"].first_date("L73.2") == date(2023, 1, 20)
+    assert by_patient["P001"].of_type("medication")[0].display.startswith(
+        "adalimumab")

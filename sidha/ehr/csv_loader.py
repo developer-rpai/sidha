@@ -19,6 +19,7 @@ from datetime import date
 from pathlib import Path
 
 from .events import ClinicalEvent
+from .vocabulary import canonical_code_system, normalize_code, source_note
 
 REQUIRED_COLUMNS = (
     "patient_id",
@@ -52,14 +53,22 @@ def load_csv(path: str | Path) -> list[ClinicalEvent]:
                 raise ValueError(
                     f"line {lineno}: bad event_date {row['event_date']!r}"
                 ) from exc
+            raw_code = row["code"].strip()
+            raw_system = row["code_system"].strip()
+            system = canonical_code_system(raw_system)
+            code = normalize_code(raw_code, system)
+            display = (row.get("display") or "").strip()
+            if raw_system != system or raw_code != code:
+                note = source_note(raw_system, raw_code)
+                display = f"{display} [{note}]" if display else f"[{note}]"
             events.append(
                 ClinicalEvent(
                     patient_id=row["patient_id"].strip(),
                     event_date=event_date,
                     event_type=event_type,
-                    code=row["code"].strip(),
-                    code_system=row["code_system"].strip().upper(),
-                    display=(row.get("display") or "").strip(),
+                    code=code,
+                    code_system=system,
+                    display=display,
                     value=(row.get("value") or "").strip(),
                 )
             )
