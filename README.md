@@ -1,5 +1,7 @@
 # SIDHA: Sensor-to-Insight Data for Hidradenitis Suppurativa Architecture
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/developer-rpai/sidha/blob/main/notebooks/quickstart.ipynb)
+
 Open data infrastructure for inflammatory disease research, with
 hidradenitis suppurativa (HS) as the flagship example. SIDHA turns
 **episodic clinical records** and **public social-listening data** into
@@ -32,6 +34,15 @@ Events: 2646
 Strict cases are lower than standard cases by design: the strict rule needs
 two diagnosis events at least 30 days apart, and the synthetic generator
 emits a confirmatory diagnosis event for about 75 percent of patients.
+
+
+![SIDHA demo: a synthetic cohort run with sidha demo, the research catalog, the dashboard, and a hashed proof packet](assets/demo.gif)
+
+The demo runs the CLI on a synthetic cohort: `sidha demo`, `sidha catalog`, `sidha dashboard`, and `sidha packet`. Try the Python quickstart in the browser with the [quickstart notebook](notebooks/quickstart.ipynb).
+
+## Build your own connector
+
+Have data in a different column layout? Start from [templates/custom_connector_template.py](templates/custom_connector_template.py). It maps a synthetic export onto the SIDHA CSV schema, then loads and summarizes it. [CONTRIBUTING.md](CONTRIBUTING.md) walks through a fork, the tests, and a pull request in under 15 minutes.
 
 ## Why this exists
 
