@@ -25,7 +25,7 @@ def test_demo(capsys):
     out = capsys.readouterr().out
     assert "SIDHA research run summary" in out
     assert "Patients: 40" in out
-    assert "HS cases (standard): 40" in out
+    assert "Cases (standard): 40" in out
     assert "Median diagnostic delay" in out
     assert "Screener" in out
     assert "Differential sample" in out

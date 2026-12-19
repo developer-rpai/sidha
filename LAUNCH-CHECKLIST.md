@@ -42,10 +42,10 @@ pip index versions sidha   # or check https://pypi.org/project/sidha/
 
 - [ ] **Pin the repo** on your GitHub profile
   (Profile → Customize your pins → add `developer-rpai/sidha`).
-- [ ] **Topics**: add `hidradenitis-suppurativa`, `omop-cdm`, `fhir`,
+- [ ] **Topics**: add `inflammatory-disease`, `omop-cdm`, `fhir`,
   `health-data`, `digital-health` on the repo's About section.
-- [ ] **About description**: "Open data architecture for hidradenitis
-  suppurativa research: EHR ingestion, computable phenotypes,
+- [ ] **About description**: "Open data architecture for inflammatory
+  disease research: EHR ingestion, computable phenotypes,
   early-detection screening, OMOP/FHIR normalization."
 - [ ] **Post the announcement** (LinkedIn + OHDSI forum drafts live with
   the rest of your promo posts).

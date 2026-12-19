@@ -1,9 +1,8 @@
-# SIDHA: Sensor-to-Insight Data for Hidradenitis Suppurativa Architecture
+# SIDHA: Open Data Infrastructure for Inflammatory Disease Research
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/developer-rpai/sidha/blob/main/notebooks/quickstart.ipynb)
 
-Open data infrastructure for inflammatory disease research, with
-hidradenitis suppurativa (HS) as the flagship example. SIDHA turns
+Open data infrastructure for inflammatory disease research. SIDHA turns
 **episodic clinical records** and **public social-listening data** into
 continuous, research-ready intelligence.
 
@@ -23,8 +22,8 @@ Package: sidha 0.2.0
 Source: synthetic
 Seed: 99
 Patients: 200
-HS cases (standard): 200
-HS cases (strict): 154
+Cases (standard): 200
+Cases (strict): 154
 Phenotype version: 2026.09.1
 Mean diagnostic delay (days): 1428.3
 Median diagnostic delay (days): 1378
@@ -46,10 +45,9 @@ Have data in a different column layout? Start from [templates/custom_connector_t
 
 ## Why this exists
 
-Hidradenitis suppurativa carries one of the longest diagnostic delays in
-dermatology, patients routinely wait the better part of a decade between
-first symptoms and a correct diagnosis, cycling through abscess, acne, and
-pilonidal-disease codes along the way. Meanwhile, rich signals about early
+Many inflammatory conditions carry long diagnostic delays, patients
+routinely wait years between first symptoms and a correct diagnosis,
+cycling through symptom and related-condition codes along the way. Meanwhile, rich signals about early
 symptoms, flare patterns, and treatment experience sit scattered across
 clinical records, registries, and public patient discussions, in formats no
 researcher can query together.
@@ -61,15 +59,15 @@ score early-detection risk from EHR patterns, and evaluate analytic
 approaches reproducibly. Patient-language taxonomy mapping and OMOP and
 FHIR exporters are roadmap items, not shipped yet.
 
-There is currently **no actively maintained HS-specific open-source project**.
+There is currently **no actively maintained open-source project focused on inflammatory disease data infrastructure**.
 SIDHA aims to be that shared foundation.
 
 ## What you can do with it today
 
 - **Load records** from flat CSVs, FHIR R4 Bundles, or OMOP CDM extracts
   (`sidha.ehr`).
-- **Phenotype cohorts** with versioned, citable HS case definitions,
-  comorbidity profiles, Hurley staging helpers, and generic Likert
+- **Phenotype cohorts** with versioned, citable inflammatory disease case
+  definitions, comorbidity profiles, staging helpers, and generic Likert
   instrument scoring arithmetic (`sidha.clinical`). Instrument item
   definitions must be verified against the published instruments.
 - **Measure diagnostic delay** from first suggestive code to confirmed
@@ -81,7 +79,7 @@ SIDHA aims to be that shared foundation.
   your own labeled cohort (`sidha.diagnostics`).
 - **Rank differential diagnoses** with an evidence-accumulating, fully
   explainable baseline (`sidha.diagnostics`).
-- **Work on synthetic data**, a seeded synthetic HS cohort generator means
+- **Work on synthetic data**, a seeded synthetic inflammatory disease cohort generator means
   every tutorial, test, and demo runs with zero PHI (`sidha.datasets`).
 - **Roadmap, not shipped yet:** OMOP CDM and FHIR R4 exporters
   (`sidha.normalize`), patient-language taxonomy mapper (`sidha.taxonomy`),
@@ -89,7 +87,7 @@ SIDHA aims to be that shared foundation.
   (`sidha.eval`) are documented placeholders, not implemented features.
 - **Run everything from the command line** with the `sidha` console script:
   `demo`, `dashboard`, `packet`, `catalog`, and `cite` (`sidha.cli`).
-- **Search the research registry** of HS case definitions, instruments, and
+- **Search the research registry** of inflammatory disease case definitions, instruments, and
   datasets, each with a version and a copy-paste citation (`sidha.catalog`).
 - **Cite correctly in one step**: BibTeX and plain-text citations for the
   package and for every registry entry (`sidha.citations`).
@@ -160,7 +158,7 @@ events, report = load_omop("omop_tables/")   # OMOP CDM v5.x CSVs
 Calibrate the screener on your own labeled cohort:
 
 ```python
-screener = EarlyDetectionScreener().fit(timelines, labels)  # 1 = HS case
+screener = EarlyDetectionScreener().fit(timelines, labels)  # 1 = case
 print(evaluate(screener, timelines, labels))
 ```
 

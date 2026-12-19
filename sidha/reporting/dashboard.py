@@ -60,8 +60,8 @@ def _cards(summary: dict) -> str:
     screener = summary["screener"]
     cards = [
         ("Patients", cohort["n_patients"]),
-        ("HS cases (standard)", cohort["n_hs_cases"]),
-        ("HS cases (strict)", cohort["n_hs_cases_strict"]),
+        ("Cases (standard)", cohort["n_hs_cases"]),
+        ("Cases (strict)", cohort["n_hs_cases_strict"]),
         ("Median delay (years)", delay["median_years"]),
         ("Screener at or above 0.5",
          screener["n_at_or_above_threshold"]),
@@ -139,8 +139,8 @@ def render_dashboard(summary: dict) -> str:
 <h2>Cohort reconciliation</h2>
 {_table([
     ("Patients", cohort["n_patients"]),
-    ("HS cases (standard)", cohort["n_hs_cases"]),
-    ("HS cases (strict)", cohort["n_hs_cases_strict"]),
+    ("Cases (standard)", cohort["n_hs_cases"]),
+    ("Cases (strict)", cohort["n_hs_cases_strict"]),
     ("Cases with prior suggestive codes",
      cohort["n_with_prior_suggestive_codes"]),
     ("Excluded non-cases (misdiagnosis report)", mis["n_excluded"]),

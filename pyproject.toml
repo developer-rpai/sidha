@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sidha"
 version = "0.2.0"
-description = "Sensor-to-Insight Data for Hidradenitis Suppurativa Architecture: open reference implementation with CLI, registry catalog, dashboard, and proof packets"
+description = "Open data infrastructure for inflammatory disease research: open reference implementation with CLI, registry catalog, dashboard, and proof packets"
 readme = "README.md"
 license = { text = "Apache-2.0" }
 authors = [
@@ -13,7 +13,7 @@ authors = [
 ]
 requires-python = ">=3.10"
 keywords = [
-    "hidradenitis-suppurativa",
+    "inflammatory-disease",
     "omop-cdm",
     "fhir",
     "health-data",

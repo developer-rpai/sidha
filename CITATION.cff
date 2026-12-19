@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "SIDHA: Sensor-to-Insight Data for Hidradenitis Suppurativa Architecture"
+title: "SIDHA: Open Data Infrastructure for Inflammatory Disease Research"
 message: "If you use this software, please cite it as below."
 type: software
 authors:
@@ -11,7 +11,7 @@ date-released: 2026-12-14
 doi: 10.5281/zenodo.23327684
 repository-code: "https://github.com/developer-rpai/sidha"
 keywords:
-  - hidradenitis-suppurativa
+  - inflammatory-disease
   - OMOP-CDM
   - FHIR
   - health-data-infrastructure

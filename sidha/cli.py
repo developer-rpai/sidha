@@ -79,7 +79,7 @@ def _cmd_packet(args: argparse.Namespace) -> int:
     print(
         f"sidha {manifest['package_version']}, seed {manifest['seed']}, "
         f"{manifest['cohort']['n_patients']} patients, "
-        f"{manifest['cohort']['n_hs_cases']} HS cases"
+        f"{manifest['cohort']['n_hs_cases']} Cases"
     )
     for name, record in manifest["artifacts"].items():
         print(f"  {name}: sha256 {record['sha256'][:16]}... "
@@ -132,8 +132,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sidha",
         description=(
-            "SIDHA: Sensor-to-Insight Data for Hidradenitis Suppurativa "
-            "Architecture. Research reference implementation; synthetic "
+            "SIDHA: Open Data Infrastructure for Inflammatory Disease "
+            "Research. Research reference implementation; synthetic "
             "demo data only, not medical advice."
         ),
     )
