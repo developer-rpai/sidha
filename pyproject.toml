@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sidha"
-version = "0.2.0"
+version = "0.2.1"
 description = "Open data infrastructure for inflammatory disease research: open reference implementation with CLI, registry catalog, dashboard, and proof packets"
 readme = "README.md"
 license = { text = "Apache-2.0" }

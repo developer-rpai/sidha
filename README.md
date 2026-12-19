@@ -18,7 +18,7 @@ Expected output, seed 99, 200 synthetic patients:
 ```text
 SIDHA research run summary
 
-Package: sidha 0.2.0
+Package: sidha 0.2.1
 Source: synthetic
 Seed: 99
 Patients: 200

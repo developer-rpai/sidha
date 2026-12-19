@@ -4,6 +4,12 @@ All notable changes to SIDHA are recorded here. Versions follow semantic
 versioning; phenotype definitions carry their own version
 (`PHENOTYPE_VERSION`) so published analyses stay reproducible.
 
+## 0.2.1 (2026-12-19)
+
+Metadata release. Generic inflammatory disease framing in the README,
+package description, keywords, citation file, notebook, and CLI help.
+No API changes.
+
 ## 0.2.0 (2026-12-14)
 
 Research tooling release. No breaking API changes; no new runtime
