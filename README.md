@@ -6,6 +6,9 @@ Open data infrastructure for inflammatory disease research. SIDHA turns
 **episodic clinical records** and **public social-listening data** into
 continuous, research-ready intelligence.
 
+> "Your work is quite impressive and the sidha ehr package is particularly good."
+> Mike Hogarth, MD, FACP, FACMI, Professor, Division of Biomedical Informatics and Genomic Medicine (BIGM), Department of Medicine, University of California San Diego
+
 Try it in 30 seconds, synthetic data only, no setup beyond install:
 
 ```bash
